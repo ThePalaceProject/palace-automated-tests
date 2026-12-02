@@ -1,0 +1,73 @@
+name: VLC Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 10 * * *'
+
+jobs:
+  test:
+    name: VLC tests - ${{ matrix.browser }}
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      # Repository secrets are not passed to workflows for pull requests
+      # opened from forks. This step fails closed in that case. Do not switch
+      # this workflow to pull_request_target to work around that limitation.
+      - name: Validate VLC credentials
+        env:
+          VLC_USERNAME: ${{ secrets.VLC_USERNAME }}
+          VLC_PASSWORD: ${{ secrets.VLC_PASSWORD }}
+        run: |
+          missing=0
+          if [ -z "$VLC_USERNAME" ]; then
+            echo "::error::VLC_USERNAME is missing or empty."
+            missing=1
+          fi
+          if [ -z "$VLC_PASSWORD" ]; then
+            echo "::error::VLC_PASSWORD is missing or empty."
+            missing=1
+          fi
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::VLC tests require the VLC_USERNAME and VLC_PASSWORD repository secrets. These secrets are unavailable to pull requests opened from forks."
+            exit 1
+          fi
+
+      - name: Run Playwright tests
+        run: npx playwright test tests/vlc-admin/ --project=${{ matrix.browser }}
+        env:
+          VLC_USERNAME: ${{ secrets.VLC_USERNAME }}
+          VLC_PASSWORD: ${{ secrets.VLC_PASSWORD }}
+
+      - name: Upload Playwright report and failure artifacts
+        uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: vlc-playwright-report-${{ matrix.browser }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 30
