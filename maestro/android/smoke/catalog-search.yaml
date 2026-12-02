@@ -10,12 +10,11 @@ appId: org.thepalaceproject.palace
       id: "org.thepalaceproject.palace:id/feedLaneTitle"
     timeout: 30000
 - tapOn:
-    id: "org.thepalaceproject.palace:id/search_button"
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchIconTouch"
 - tapOn:
-    id: "org.thepalaceproject.palace:id/search_src_text"
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchText"
 - inputText: "El gato negro"
 - pressKey: Enter
-- hideKeyboard
 - extendedWaitUntil:
     visible:
       id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
