@@ -3,6 +3,8 @@ name: VLC Tests
 on:
   push:
     branches: [main, master]
+  pull_request:
+    branches: [main, master]
   workflow_call:
     secrets:
       VLC_USERNAME:
@@ -26,22 +28,42 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+
+      - name: Check whether this PR needs browser tests
+        id: scope
+        if: github.event_name == 'pull_request'
+        run: |
+          # The checked-out PR merge commit has the base branch as its first parent.
+          if git diff --quiet --no-renames HEAD^1 HEAD -- . \
+            ':(exclude)maestro/android/**' \
+            ':(exclude).github/workflows/android-maestro.yml'; then
+            echo "android_only=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping browser tests because this PR only changes Android automation."
+          elif [[ $? -ne 1 ]]; then
+            exit 1
+          fi
 
       - uses: actions/setup-node@v5
+        if: steps.scope.outputs.android_only != 'true'
         with:
           node-version: lts/*
           cache: npm
 
       - name: Install dependencies
+        if: steps.scope.outputs.android_only != 'true'
         run: npm ci
 
       - name: Install Playwright browser
+        if: steps.scope.outputs.android_only != 'true'
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
       # Repository secrets are not passed to workflows for pull requests
       # opened from forks. This step fails closed in that case. Do not switch
       # this workflow to pull_request_target to work around that limitation.
       - name: Validate VLC credentials
+        if: steps.scope.outputs.android_only != 'true'
         env:
           VLC_USERNAME: ${{ secrets.VLC_USERNAME }}
           VLC_PASSWORD: ${{ secrets.VLC_PASSWORD }}
@@ -61,6 +83,7 @@ jobs:
           fi
 
       - name: Run Playwright tests
+        if: steps.scope.outputs.android_only != 'true'
         run: npx playwright test tests/vlc-admin/ --project=${{ matrix.browser }}
         env:
           VLC_USERNAME: ${{ secrets.VLC_USERNAME }}
@@ -68,7 +91,7 @@ jobs:
 
       - name: Upload Playwright report and failure artifacts
         uses: actions/upload-artifact@v5
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scope.outputs.android_only != 'true' }}
         with:
           name: vlc-playwright-report-${{ matrix.browser }}
           path: |
