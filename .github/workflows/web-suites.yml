@@ -1,0 +1,26 @@
+name: Web test suites
+
+on:
+  workflow_call:
+    secrets:
+      VLC_USERNAME:
+        required: true
+      VLC_PASSWORD:
+        required: true
+      CPW_LIBRARY_CARD:
+        required: true
+      CPW_PASSWORD:
+        required: true
+
+jobs:
+  vlc:
+    uses: ./.github/workflows/playwright-vlc.yml
+    secrets:
+      VLC_USERNAME: ${{ secrets.VLC_USERNAME }}
+      VLC_PASSWORD: ${{ secrets.VLC_PASSWORD }}
+
+  cpw:
+    uses: ./.github/workflows/playwright-cpw.yml
+    secrets:
+      CPW_LIBRARY_CARD: ${{ secrets.CPW_LIBRARY_CARD }}
+      CPW_PASSWORD: ${{ secrets.CPW_PASSWORD }}
