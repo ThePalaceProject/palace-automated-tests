@@ -1,0 +1,22 @@
+appId: org.thepalaceproject.palace
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "org.thepalaceproject.palace:id/splashNotificationsSkip"
+- tapOn: "Palace Bookshelf"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/feedLaneTitle"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchIconTouch"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchText"
+- inputText: "Pride and Prejudice"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
