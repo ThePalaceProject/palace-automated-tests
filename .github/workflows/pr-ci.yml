@@ -1,0 +1,74 @@
+name: Pull request CI
+
+on:
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Classify changed files
+    runs-on: ubuntu-latest
+    outputs:
+      app_only: ${{ steps.scope.outputs.app_only }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Check whether the PR only changes app automation
+        id: scope
+        shell: bash
+        run: |
+          # The checked-out PR merge commit has the base branch as its first parent.
+          if git diff --quiet --no-renames HEAD^1 HEAD -- . \
+            ':(exclude)maestro/**' \
+            ':(exclude).github/workflows/android-maestro.yml'; then
+            echo "app_only=true" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [[ "$status" -ne 1 ]]; then
+              exit "$status"
+            fi
+            echo "app_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  web:
+    name: Web test suites
+    needs: changes
+    if: needs.changes.outputs.app_only == 'false'
+    uses: ./.github/workflows/web-suites.yml
+    secrets:
+      VLC_USERNAME: ${{ secrets.VLC_USERNAME }}
+      VLC_PASSWORD: ${{ secrets.VLC_PASSWORD }}
+      CPW_LIBRARY_CARD: ${{ secrets.CPW_LIBRARY_CARD }}
+      CPW_PASSWORD: ${{ secrets.CPW_PASSWORD }}
+
+  gate:
+    name: PR CI gate
+    needs: [changes, web]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      CLASSIFICATION: ${{ needs.changes.result }}
+      APP_ONLY: ${{ needs.changes.outputs.app_only }}
+      WEB_RESULT: ${{ needs.web.result }}
+    steps:
+      - name: Verify applicable CI checks
+        shell: bash
+        run: |
+          case "$CLASSIFICATION:$APP_ONLY:$WEB_RESULT" in
+            success:true:skipped)
+              echo "App-only change. Web tests were not started."
+              ;;
+            success:false:success)
+              echo "Both web suites passed."
+              ;;
+            *)
+              echo "::error::Unexpected CI result: classification=$CLASSIFICATION, app_only=$APP_ONLY, web=$WEB_RESULT"
+              exit 1
+              ;;
+          esac
