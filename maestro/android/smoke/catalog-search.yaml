@@ -1,0 +1,23 @@
+appId: org.thepalaceproject.palace
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "org.thepalaceproject.palace:id/splashNotificationsSkip"
+- tapOn: "Palace Bookshelf"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/feedLaneTitle"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/search_button"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/search_src_text"
+- inputText: "El gato negro"
+- pressKey: Enter
+- hideKeyboard
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+      text: "(?i)El gato negro"
+    timeout: 30000

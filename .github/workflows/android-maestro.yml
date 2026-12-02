@@ -126,7 +126,7 @@ jobs:
               echo "| BrowserStack build ID | \`$BUILD_ID\` |" >> "$GITHUB_STEP_SUMMARY"
               echo "| Build status | $STATUS |" >> "$GITHUB_STEP_SUMMARY"
 
-              if [[ "$STATUS" == "passed" && "$TOTAL" -eq 2 && "$PASSED" -eq 2 ]]; then
+              if [[ "$STATUS" == "passed" && "$TOTAL" -eq 3 && "$PASSED" -eq 3 ]]; then
                 echo "All Android Maestro tests passed!"
                 exit 0
               fi
