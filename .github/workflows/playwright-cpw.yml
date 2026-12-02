@@ -5,6 +5,12 @@ on:
     branches: [main, master]
   pull_request:
     branches: [main, master]
+  workflow_call:
+    secrets:
+      CPW_LIBRARY_CARD:
+        required: true
+      CPW_PASSWORD:
+        required: true
   workflow_dispatch:
   schedule:
     - cron: '0 10 * * *'
