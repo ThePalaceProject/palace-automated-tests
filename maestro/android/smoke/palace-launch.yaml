@@ -1,4 +1,7 @@
 appId: org.thepalaceproject.palace
 ---
-- launchApp
-- assertVisible: "Palace"
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "org.thepalaceproject.palace:id/splashNotificationsText"
+- assertNotVisible: "We found a problem.*"
