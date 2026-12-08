@@ -1,0 +1,52 @@
+appId: org.thepalaceproject.palace
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "org.thepalaceproject.palace:id/splashNotificationsSkip"
+- tapOn: "Palace Bookshelf"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/feedLaneTitle"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchIconTouch"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchText"
+- inputText: "Pride and Prejudice"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+    text: "Pride and Prejudice"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/book2DOverlayTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
+- assertVisible:
+    id: "org.thepalaceproject.palace:id/book2DOverlayButton0"
+    text: "Download"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/book2DOverlayButton0"
+    text: "Download"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/book2DOverlayButton0"
+      text: "Read"
+    timeout: 60000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/book2DOverlayButton0"
+    text: "Read"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/reader2FragmentHost"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      text: "(?is).*(Jane Austen|universally acknowledged|chapter 1).*"
+    timeout: 30000
