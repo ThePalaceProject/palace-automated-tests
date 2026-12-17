@@ -1,0 +1,130 @@
+appId: org.thepalaceproject.palace
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "org.thepalaceproject.palace:id/splashNotificationsSkip"
+- tapOn: "Palace Bookshelf"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/feedLaneTitle"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchIconTouch"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchText"
+- inputText: "Pride and Prejudice"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+    text: "Pride and Prejudice"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/book2DOverlayTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
+- assertVisible:
+    id: "org.thepalaceproject.palace:id/book2DOverlayButton0"
+    text: "Download"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/book2DOverlayButton0"
+    text: "Download"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/book2DBottomSheetButton0"
+      text: "Read"
+    timeout: 60000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/book2DBottomSheetButton0"
+    text: "Read"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/reader2FragmentHost"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      text: "(?is).*(Jane Austen|universally acknowledged|chapter 1).*"
+    timeout: 30000
+- runFlow:
+    when:
+      notVisible:
+        id: ".*:id/reader2_position_title_touch"
+    commands:
+      - tapOn:
+          point: "50%,50%"
+- tapOn:
+    id: ".*:id/reader2_position_title_touch"
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/tocChaptersList"
+    timeout: 15000
+- tapOn:
+    id: ".*:id/chapterTitle"
+    text: "(?i)\\s*(chapter\\s+)?(2|II)\\b.*"
+- extendedWaitUntil:
+    visible:
+      text: "(?is).*among the earliest.*"
+    timeout: 30000
+# Confirm the starting page before turning it.
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/reader2_position_page"
+      text: "Page 1 of [0-9]+"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn:
+    point: "92%,50%"
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/reader2_position_page"
+      text: "Page 2 of [0-9]+"
+    timeout: 10000
+- assertVisible:
+    id: ".*:id/reader2_position_title"
+    text: "II"
+- copyTextFrom:
+    text: "(?s).{45,}"
+    index: 0
+- evalScript: ${output.passage = maestro.copiedText}
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: ".*:id/reader2FragmentHost"
+    timeout: 15000
+
+# Relaunch without clearing the download or reading position.
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "My Books"
+    timeout: 30000
+- tapOn: "My Books"
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/bookCellIdleTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
+- tapOn:
+    id: ".*:id/bookCellIdleButtonPositive"
+    text: "Read"
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/reader2FragmentHost"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      text: '\Q${output.passage}\E'
+    timeout: 30000
+- assertVisible:
+    id: ".*:id/reader2_position_title"
+    text: "II"
+- assertVisible:
+    id: ".*:id/reader2_position_page"
+    text: "Page 2 of [0-9]+"
+- assertNotVisible:
+    text: "(?is).*among the earliest.*"
