@@ -1,0 +1,29 @@
+appId: org.thepalaceproject.palace
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "org.thepalaceproject.palace:id/splashNotificationsSkip"
+- tapOn: "Palace Bookshelf"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/feedLaneTitle"
+    timeout: 30000
+# Follow the first category even when the catalog rotates its selections.
+- copyTextFrom:
+    id: ".*:id/feedLaneTitle"
+    index: 0
+- evalScript: ${output.category = maestro.copiedText}
+- tapOn:
+    id: ".*:id/feedLaneTitle"
+    text: '\Q${output.category}\E'
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/catalogFeedHeaderTitle"
+      text: '\Q${output.category}\E'
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/bookCellIdleTitle"
+      text: '.*\S.*'
+    timeout: 30000
