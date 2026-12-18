@@ -1,0 +1,27 @@
+appId: org.thepalaceproject.palace
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "org.thepalaceproject.palace:id/splashNotificationsSkip"
+- tapOn: "Palace Bookshelf"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/feedLaneTitle"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchIconTouch"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchText"
+- inputText: "Jane Austen"
+- pressKey: Enter
+# Match the author and title within one result, regardless of catalog order.
+- extendedWaitUntil:
+    visible:
+      id: ".*:id/bookCellIdleAuthor"
+      text: "(?i).*(Jane Austen|Austen, Jane).*"
+      childOf:
+        containsChild:
+          id: ".*:id/bookCellIdleTitle"
+          text: "(?i)(Pride and Prejudice|Emma|Sense and Sensibility|Persuasion|Mansfield Park|Northanger Abbey).*"
+    timeout: 30000
