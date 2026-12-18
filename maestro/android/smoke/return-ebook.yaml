@@ -1,0 +1,71 @@
+appId: org.thepalaceproject.palace
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "org.thepalaceproject.palace:id/splashNotificationsSkip"
+- tapOn: "Palace Bookshelf"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/feedLaneTitle"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchIconTouch"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchText"
+- inputText: "Pride and Prejudice"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+    text: "Pride and Prejudice"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/book2DOverlayTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
+- assertVisible:
+    id: "org.thepalaceproject.palace:id/book2DOverlayButton0"
+    text: "Download"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/book2DOverlayButton0"
+    text: "Download"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/book2DBottomSheetButton0"
+      text: "Read"
+    timeout: 60000
+- back
+- runFlow:
+    when:
+      notVisible: "My Books"
+    commands:
+      - back
+- tapOn: "My Books"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
+      text: "Pride and Prejudice"
+    timeout: 30000
+- assertVisible:
+    id: "org.thepalaceproject.palace:id/bookCellIdleButtonPositive"
+    text: "Read"
+# Return the only downloaded title and verify the empty shelf.
+- tapOn:
+    id: ".*:id/bookCellIdleButtonNegative0"
+    text: "Return"
+- runFlow:
+    when:
+      visible: "(?is)Are you sure you want to return.*Pride and Prejudice.*"
+    commands:
+      - tapOn:
+          id: "android:id/button1"
+          text: "(?i)Return"
+- extendedWaitUntil:
+    visible: "Visit the Catalog to add books to My Books[.]"
+    timeout: 30000
+- assertNotVisible: "Pride and Prejudice"
