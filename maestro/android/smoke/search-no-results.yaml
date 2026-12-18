@@ -1,0 +1,23 @@
+appId: org.thepalaceproject.palace
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "org.thepalaceproject.palace:id/splashNotificationsSkip"
+- tapOn: "Palace Bookshelf"
+- extendedWaitUntil:
+    visible:
+      id: "org.thepalaceproject.palace:id/feedLaneTitle"
+    timeout: 30000
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchIconTouch"
+- tapOn:
+    id: "org.thepalaceproject.palace:id/catalogFeedToolbarSearchText"
+# Use a synthetic query unlikely to match any catalog entry.
+- inputText: "qzxpalacenohitvkjw"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "No results found[.]"
+    timeout: 30000
+- assertNotVisible:
+    id: "org.thepalaceproject.palace:id/bookCellIdleTitle"
